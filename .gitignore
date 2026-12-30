@@ -1,0 +1,18 @@
+# Local tools, hardware evidence, and build intermediates
+/work/
+/archive/
+/manifest.sha256
+/docs/CHAT.md
+/docs/HANDOFF.md
+__pycache__/
+*.pyc
+
+# Local packages and signing material
+*.apk
+*.idsig
+*.p12
+*.jks
+*.keystore
+store-password.txt
+/.picframe-local.psd1
+.env
