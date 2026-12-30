@@ -1,10 +1,8 @@
 package local.smartframe.photo;
 
 import android.app.Activity;
-import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
-import android.view.Gravity;
 import android.view.View;
 import android.view.WindowManager;
 import android.webkit.CookieManager;
@@ -19,7 +17,6 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Button;
 import android.widget.FrameLayout;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import java.io.ByteArrayInputStream;
@@ -32,6 +29,8 @@ public final class DashboardActivity extends Activity {
 
     private FrameLayout page;
     private TextView status;
+    private Button photos;
+    private Button retry;
     private WebView browser;
     private boolean loadFailed;
 
@@ -39,48 +38,14 @@ public final class DashboardActivity extends Activity {
     protected void onCreate(Bundle savedState) {
         super.onCreate(savedState);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        createDisplay();
-        loadDashboard();
-    }
-
-    private void createDisplay() {
-        LinearLayout layout = new LinearLayout(this);
-        layout.setOrientation(LinearLayout.VERTICAL);
-        layout.setBackgroundColor(Color.BLACK);
-
-        LinearLayout toolbar = new LinearLayout(this);
-        toolbar.setGravity(Gravity.CENTER_VERTICAL);
-        toolbar.setPadding(dp(12), 0, dp(12), 0);
-        layout.addView(toolbar, new LinearLayout.LayoutParams(-1, dp(52)));
-        Button photos = new Button(this);
-        photos.setText("Photos");
-        photos.setAllCaps(false);
+        setContentView(R.layout.dashboard);
+        photos = findViewById(R.id.photos);
+        retry = findViewById(R.id.retry);
+        page = findViewById(R.id.page);
+        status = findViewById(R.id.status);
         photos.setOnClickListener(view -> finish());
-        toolbar.addView(photos, new LinearLayout.LayoutParams(-2, -1));
-
-        TextView title = new TextView(this);
-        title.setText("Home Assistant");
-        title.setTextSize(18);
-        title.setTextColor(Color.WHITE);
-        title.setGravity(Gravity.CENTER);
-        toolbar.addView(title, new LinearLayout.LayoutParams(0, -1, 1));
-
-        Button retry = new Button(this);
-        retry.setText("Reload");
-        retry.setAllCaps(false);
         retry.setOnClickListener(view -> loadDashboard());
-        toolbar.addView(retry, new LinearLayout.LayoutParams(-2, -1));
-
-        page = new FrameLayout(this);
-        layout.addView(page, new LinearLayout.LayoutParams(-1, 0, 1));
-        status = new TextView(this);
-        status.setGravity(Gravity.CENTER);
-        status.setPadding(dp(24), dp(16), dp(24), dp(16));
-        status.setTextColor(Color.WHITE);
-        status.setTextSize(20);
-        status.setBackgroundColor(Color.BLACK);
-        page.addView(status, new FrameLayout.LayoutParams(-1, -1));
-        setContentView(layout);
+        loadDashboard();
     }
 
     private void loadDashboard() {
@@ -192,7 +157,4 @@ public final class DashboardActivity extends Activity {
         super.onDestroy();
     }
 
-    private int dp(int pixels) {
-        return Math.round(pixels * getResources().getDisplayMetrics().density);
-    }
 }

@@ -11,20 +11,16 @@ import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
-import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
 import android.util.Log;
-import android.view.Gravity;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.Button;
-import android.widget.FrameLayout;
 import android.widget.ImageView;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -53,6 +49,7 @@ public final class SlideshowActivity extends Activity {
     private ImageView image;
     private TextView status;
     private Button libraryButton;
+    private Button startupButton;
     private boolean resumed;
     private AlertDialog libraryDialog;
     private boolean importing;
@@ -66,73 +63,23 @@ public final class SlideshowActivity extends Activity {
         library = new PhotoLibrary(getFilesDir(), getContentResolver());
         getExternalFilesDir("usb-inbox");
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        createDisplay();
+        setContentView(R.layout.slideshow);
+        image = findViewById(R.id.image);
+        status = findViewById(R.id.status);
+        libraryButton = findViewById(R.id.library_button);
+        startupButton = findViewById(R.id.startup_button);
+        libraryButton.setOnClickListener(view -> showLibrary());
+        startupButton.setOnClickListener(view -> showStartup());
+        findViewById(R.id.dashboard_button).setOnClickListener(view ->
+                startActivity(new Intent(this, DashboardActivity.class)));
         checkUsbImport();
+        showStatus("Library is empty\nOpen Library to add photos");
     }
 
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         checkUsbImport();
-    }
-
-    private void createDisplay() {
-        FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(Color.BLACK);
-        image = new ImageView(this);
-        image.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        root.addView(image, new FrameLayout.LayoutParams(-1, -1));
-
-        status = new TextView(this);
-        status.setGravity(Gravity.CENTER);
-        status.setPadding(dp(24), dp(16), dp(24), dp(16));
-        status.setTextColor(Color.WHITE);
-        status.setBackgroundColor(0xB3000000);
-        status.setTextSize(22);
-        root.addView(status, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
-
-        libraryButton = new Button(this);
-        libraryButton.setText("Library");
-        libraryButton.setAllCaps(false);
-        libraryButton.setTextSize(15);
-        libraryButton.setTextColor(Color.WHITE);
-        libraryButton.setBackgroundColor(0xB32A2A2A);
-        libraryButton.setPadding(dp(16), 0, dp(16), 0);
-        libraryButton.setOnClickListener(view -> showLibrary());
-        Button dashboardButton = new Button(this);
-        dashboardButton.setText("Home Assistant");
-        dashboardButton.setAllCaps(false);
-        dashboardButton.setTextSize(15);
-        dashboardButton.setTextColor(Color.WHITE);
-        dashboardButton.setBackgroundColor(0xB32A2A2A);
-        dashboardButton.setPadding(dp(16), 0, dp(16), 0);
-        dashboardButton.setOnClickListener(view ->
-                startActivity(new Intent(this, DashboardActivity.class)));
-        LinearLayout photoControls = new LinearLayout(this);
-        photoControls.setOrientation(LinearLayout.HORIZONTAL);
-        LinearLayout.LayoutParams libraryPosition = new LinearLayout.LayoutParams(-2, dp(48));
-        libraryPosition.setMarginEnd(dp(8));
-        photoControls.addView(libraryButton, libraryPosition);
-        photoControls.addView(dashboardButton, new LinearLayout.LayoutParams(-2, dp(48)));
-        FrameLayout.LayoutParams controls =
-                new FrameLayout.LayoutParams(-2, dp(48), Gravity.BOTTOM | Gravity.END);
-        controls.setMargins(dp(16), dp(16), dp(16), dp(16));
-        root.addView(photoControls, controls);
-
-        Button startupButton = new Button(this);
-        startupButton.setText("Startup");
-        startupButton.setAllCaps(false);
-        startupButton.setTextSize(15);
-        startupButton.setTextColor(Color.WHITE);
-        startupButton.setBackgroundColor(0xB32A2A2A);
-        startupButton.setPadding(dp(16), 0, dp(16), 0);
-        startupButton.setOnClickListener(view -> showStartup());
-        FrameLayout.LayoutParams startupControls =
-                new FrameLayout.LayoutParams(-2, dp(48), Gravity.BOTTOM | Gravity.START);
-        startupControls.setMargins(dp(16), dp(16), dp(16), dp(16));
-        root.addView(startupButton, startupControls);
-        setContentView(root);
-        showStatus("Library is empty\nOpen Library to add photos");
     }
 
     @Override
@@ -523,7 +470,4 @@ public final class SlideshowActivity extends Activity {
         Toast.makeText(this, message, Toast.LENGTH_LONG).show();
     }
 
-    private int dp(int pixels) {
-        return Math.round(pixels * getResources().getDisplayMetrics().density);
-    }
 }

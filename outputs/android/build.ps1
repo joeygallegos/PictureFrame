@@ -45,16 +45,19 @@ $signedApk = Join-Path $buildRoot 'signed.apk'
 New-Item -ItemType Directory -Force -Path $buildRoot,$keyRoot | Out-Null
 Push-Location -LiteralPath $buildRoot
 try {
-    New-Item -ItemType Directory -Path classes,dex | Out-Null
-    $sources = @(Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'src') -Recurse -Filter '*.java' |
-        ForEach-Object FullName)
-    & (Join-Path $Jdk 'bin/javac.exe') --release 8 -Xlint:-options -encoding UTF-8 -classpath $AndroidJar -d classes @sources
-    $classes = @(Get-ChildItem -LiteralPath classes -Recurse -Filter '*.class' | ForEach-Object FullName)
-    & (Join-Path $BuildTools 'd8.bat') --release --min-api 27 --lib $AndroidJar --output dex @classes
+    New-Item -ItemType Directory -Path classes,dex,generated | Out-Null
     $manifest = Join-Path $PSScriptRoot 'AndroidManifest.xml'
     $resources = Join-Path $PSScriptRoot 'res'
     & (Join-Path $BuildTools 'aapt2.exe') compile --dir $resources -o compiled-resources.zip
-    & (Join-Path $BuildTools 'aapt2.exe') link -I $AndroidJar --manifest $manifest -o base.apk compiled-resources.zip
+    & (Join-Path $BuildTools 'aapt2.exe') link -I $AndroidJar --manifest $manifest --java generated -o base.apk compiled-resources.zip
+    $sources = @(Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'src') -Recurse -Filter '*.java' |
+        ForEach-Object FullName)
+    $rJava = Get-ChildItem -LiteralPath generated -Recurse -Filter 'R.java' | Select-Object -First 1
+    if (-not $rJava) { throw 'aapt2 did not generate R.java.' }
+    $sources += $rJava.FullName
+    & (Join-Path $Jdk 'bin/javac.exe') --release 8 -Xlint:-options -encoding UTF-8 -classpath $AndroidJar -d classes @sources
+    $classes = @(Get-ChildItem -LiteralPath classes -Recurse -Filter '*.class' | ForEach-Object FullName)
+    & (Join-Path $BuildTools 'd8.bat') --release --min-api 27 --lib $AndroidJar --output dex @classes
     Push-Location -LiteralPath dex
     try {
         & (Join-Path $BuildTools 'aapt.exe') add ../base.apk classes.dex
